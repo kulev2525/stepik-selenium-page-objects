@@ -8,22 +8,21 @@ from pages.product_page import ProductPage
 from test_items import PRODUCT
 
 
-@pytest.fixture
-def registered_browser(browser):
-    login = LoginPage(browser, "https://selenium1py.pythonanywhere.com/accounts/login/")
-    login.open()
-    login.register_new_user(f"stepik-{uuid4().hex}@example.com", f"Sandbox-{uuid4().hex}")
-    login.should_be_authorized()
-    return browser
+class TestUserAddToBasketFromProductPage:
+    @pytest.fixture(autouse=True)
+    def setup(self, browser):
+        login = LoginPage(browser, "https://selenium1py.pythonanywhere.com/accounts/login/")
+        login.open()
+        login.register_new_user(f"stepik-{uuid4().hex}@example.com", f"Sandbox-{uuid4().hex}")
+        login.should_be_authorized()
 
-
-@pytest.mark.need_review
-def test_user_can_add_product_to_basket(registered_browser):
-    page = ProductPage(registered_browser, PRODUCT)
-    page.open()
-    name, price = page.product_details()
-    page.add_to_basket()
-    page.should_show_product_in_basket(name, price)
+    @pytest.mark.need_review
+    def test_user_can_add_product_to_basket(self, browser):
+        page = ProductPage(browser, PRODUCT)
+        page.open()
+        name, price = page.product_details()
+        page.add_to_basket()
+        page.should_show_product_in_basket(name, price)
 
 
 @pytest.mark.need_review
